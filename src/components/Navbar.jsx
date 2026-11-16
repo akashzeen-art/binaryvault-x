@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import styles from './Navbar.module.css'
 import useLang from '../i18n/useLang'
-import { GlobeIcon, ChevronDownIcon } from './Icons'
+import { ChevronDownIcon } from './Icons'
 
 const logo = '/BinaryShieldlogo.png'
 
@@ -20,19 +20,6 @@ const infoLinks = [
   { href: '/privacy', key: 'privacy' },
   { href: '/refund', key: 'refund' },
 ]
-
-function LanguageSelect() {
-  const { lang, setLang, t } = useLang()
-  return (
-    <label className={styles.lang}>
-      <GlobeIcon size={16} />
-      <select value={lang} onChange={e => setLang(e.target.value)} aria-label={t.language.label}>
-        <option value="hi">{t.language.hi}</option>
-        <option value="en">{t.language.en}</option>
-      </select>
-    </label>
-  )
-}
 
 export default function Navbar() {
   const { t } = useLang()
@@ -101,7 +88,6 @@ export default function Navbar() {
       </ul>
 
       <div className={styles.right}>
-        <LanguageSelect />
         <div className={styles.actions}>
           <a href="/#pricing" className={styles.btnPrimary}>{t.nav.getBundle}</a>
         </div>
