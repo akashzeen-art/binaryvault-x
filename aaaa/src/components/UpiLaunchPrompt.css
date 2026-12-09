@@ -1,0 +1,137 @@
+.upi-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(8px);
+}
+
+.upi-prompt--waiting {
+  flex-direction: column;
+  gap: 12px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+
+.upi-prompt__spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 212, 255, 0.2);
+  border-top-color: #00d4ff;
+  animation: upiSpin 0.8s linear infinite;
+  margin-bottom: 8px;
+}
+
+@keyframes upiSpin {
+  to { transform: rotate(360deg); }
+}
+
+.upi-prompt__card {
+  width: 100%;
+  max-width: 380px;
+  border-radius: 20px;
+  background: #0c0e1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.upi-prompt__accent {
+  height: 3px;
+  background: linear-gradient(90deg, #00d4ff, #a855f7, #00d4ff);
+}
+
+.upi-prompt__body {
+  padding: 28px 24px;
+  text-align: center;
+  color: #fff;
+}
+
+.upi-prompt__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  background: linear-gradient(135deg, #00d4ff, #a855f7);
+}
+
+.upi-prompt__body h2 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+
+.upi-prompt__body > p {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+  line-height: 1.45;
+}
+
+.upi-prompt__amount {
+  display: block;
+  margin-top: 6px;
+  color: #00d4ff;
+  font-weight: 700;
+}
+
+.upi-prompt__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00d4ff, #a855f7);
+  color: #04050f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.upi-prompt__error {
+  color: #f87171 !important;
+  font-weight: 600;
+}
+
+.upi-prompt__hint {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.75rem;
+  margin-top: 14px;
+}
+
+.upi-prompt__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.upi-prompt__sub {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+}
+
+.upi-prompt__done,
+.upi-prompt__cancel {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 10px;
+}
+
+.upi-prompt__cancel {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.8rem;
+}

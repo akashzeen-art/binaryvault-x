@@ -1,3 +1,5 @@
+import { formatMoney } from './plans'
+
 export const SELLER = {
   name: 'FORTE DIGITAL SOLUTIONS LLP',
   address: ['417, 4th Floor, Tower A', 'Spaze I Tech Park, Sohna Road', 'Gurugram, Haryana - 122018'],
@@ -5,7 +7,7 @@ export const SELLER = {
 }
 
 export const PRODUCT = {
-  name: 'Duo Vault-X',
+  name: 'Binary Shield',
   description: 'WiFi Extender with Shield Antivirus — fast connectivity and complete device protection in one bundle.',
   sacCode: '0000',
 }
@@ -27,4 +29,7 @@ export function splitTax(total) {
   return { amount, tax: Math.round((total - amount) * 100) / 100, total }
 }
 
-export const formatRs = n => `Rs. ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+export const formatAmount = (n, currencyCode) => formatMoney(n, currencyCode)
+
+/** @deprecated use formatAmount with currencyCode */
+export const formatRs = n => formatMoney(n, null)

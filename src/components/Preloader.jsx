@@ -3,7 +3,7 @@ import styles from './Preloader.module.css'
 import { WifiIcon, ShieldIcon, CheckIcon } from './Icons'
 import useLang from '../i18n/useLang'
 
-const logo = '/BinaryShieldlogo.png'
+const logo = '/BinaryShieldlogo.jpg'
 
 const DURATION = 2000
 

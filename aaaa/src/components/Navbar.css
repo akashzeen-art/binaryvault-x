@@ -1,0 +1,217 @@
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 20px 0;
+  transition: background 0.4s, padding 0.4s, box-shadow 0.4s;
+}
+
+.navbar--scrolled {
+  background: rgba(4, 5, 15, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 12px 0;
+  box-shadow: 0 4px 40px rgba(0,0,0,0.4);
+}
+
+.navbar__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+/* brand */
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+.navbar__brand-logo {
+  height: 40px;
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+  display: block;
+}
+
+/* VPN live status pill */
+.navbar__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.3);
+  font-size: 11px;
+  font-weight: 600;
+  color: #10b981;
+}
+.navbar__status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+/* actions: My Profile + hamburger */
+.navbar__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+
+.navbar__profile-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.navbar__profile-btn:hover,
+.navbar__profile-btn--open {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.navbar__profile-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 40px;
+  min-width: 220px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(10, 12, 28, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  z-index: 1100;
+}
+
+.navbar__profile-title {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.navbar__profile-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.navbar__profile-row + .navbar__profile-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.navbar__profile-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.navbar__profile-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.navbar__profile-status--active {
+  color: #10b981;
+}
+
+.navbar__profile-status--inactive {
+  color: #f59e0b;
+}
+
+/* hamburger — always visible (desktop + mobile) */
+.navbar__ham {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+.ham-line {
+  display: block;
+  width: 24px; height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.open-1 { transform: translateY(7px) rotate(45deg); }
+.open-2 { opacity: 0; }
+.open-3 { transform: translateY(-7px) rotate(-45deg); }
+
+/* menu panel */
+.navbar__mobile {
+  overflow: hidden;
+  background: rgba(4,5,15,0.97);
+  backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.navbar__mobile-link {
+  display: block;
+  width: 100%;
+  padding: 16px 32px;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.navbar__mobile-link:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.04);
+}
+.navbar__mobile-link--info {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  padding: 12px 32px;
+}
+.navbar__mobile-divider {
+  height: 1px;
+  margin: 8px 32px;
+  background: rgba(255,255,255,0.08);
+}
+
+@media (max-width: 768px) {
+  .navbar__brand-logo { height: 32px; max-width: 160px; }
+  .navbar__actions { gap: 8px; }
+  .navbar__profile-btn {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .navbar__profile-panel {
+    right: 0;
+    min-width: 200px;
+  }
+  .navbar__mobile-link { padding: 16px 20px; }
+  .navbar__mobile-link--info { padding: 12px 20px; }
+  .navbar__mobile-divider { margin: 8px 20px; }
+}

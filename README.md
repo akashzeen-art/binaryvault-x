@@ -1,16 +1,42 @@
-# React + Vite
+# Forte WiFi Extender + Antivirus
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite marketing site with UPI payment checkout (EaseBuzz via bypass365 payment APIs).
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev      # Vite + /api proxy + journey event proxy
+npm run build
+npm run preview
+npm run serve    # Serve dist/ with journey proxy (Node)
+```
 
-## React Compiler
+## Routes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `/` — marketing site (Plan modal starts UPI payment)
+- `/checkout?id=&clickid=` — dedicated checkout (portal pricing from API)
+- `/payment/processing?txnId=` — polls payment status after UPI
+- `/wifi-extender` — downloads (post-payment landing)
 
-## Expanding the Oxlint configuration
+## Payment APIs
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Browser calls use same-origin `/api/...` (Vite/nginx proxy → `https://binary.vault-x.world`).
+Optional absolute override: `VITE_API_BASE_URL` / `VITE_PAYMENT_API_BASE_URL`.
+
+- `POST /api/payment/initiate` — UPI intent + processing session
+- `GET /api/payment/checkTransactionStatus?txid=`
+- `GET /api/payment/status?txnId=`
+- `GET /api/payment/subStatus?mobile=&portalId=`
+- `GET /api/payment/portal/{portalId}?clickid=`
+- `POST /api/payment/journey/event` — proxied locally (API key server-side)
+
+Default portal: `1041` (`VITE_PORTAL_ID` to override)
+
+## Environment
+
+```bash
+VITE_API_BASE_URL=
+VITE_PAYMENT_API_BASE_URL=
+VITE_PORTAL_ID=1041
+```

@@ -1,7 +1,7 @@
 import styles from './Footer.module.css'
 import useLang from '../i18n/useLang'
 
-const logo = '/BinaryShieldlogo.png'
+const logo = '/BinaryShieldlogo.jpg'
 
 export default function Footer() {
   const { t } = useLang()

@@ -1,35 +1,64 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import styles from './PlanModal.module.css'
-import { plans, formatPrice, ORDER_KEY } from '../data/plans'
+import { ORDER_KEY } from '../data/plans'
 import { generateInvoiceNo } from '../data/invoice'
 import { ArrowRightIcon, DownloadIcon } from './Icons'
 import Invoice from './Invoice'
+import UpiLaunchPrompt from './UpiLaunchPrompt'
 import useLang from '../i18n/useLang'
+import { usePricing } from '../context/PricingContext'
+import { DEFAULT_PORTAL_ID } from '../config/env'
+import { ensureClickId, resolveClickId, validateClickId } from '../utils/clickIdManager'
+import { generateEmailFromMobile } from '../utils/nameGenerator'
+import { verifyAndSyncSubscription } from '../utils/subscriptionFlow'
+import { validateMobileWorldwide, normalizeMobile } from '../utils/region'
+import {
+  initiatePayment,
+  launchUpiPayment,
+  PaymentApiError,
+  isUpiIntentUrl,
+  persistCheckoutMobile,
+  persistCheckoutPlan,
+  setCheckoutReturnPath,
+} from '../services/paymentApi'
+import { markLandingOpened, trackMobileSubmitted } from '../services/journeyTracking'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const MOBILE_RE = /^[6-9]\d{9}$/
 
 function validate({ name, email, mobile }) {
   const errors = {}
   if (name.trim().length < 2) errors.name = true
   if (!EMAIL_RE.test(email.trim())) errors.email = true
-  if (!MOBILE_RE.test(mobile)) errors.mobile = true
+  if (!validateMobileWorldwide(mobile)) errors.mobile = true
   return errors
 }
 
-const LEADS_URL = 'https://wifi.vault-x.world/api/leads'
-
-const DEFAULT_PLAN = plans.find(p => p.popular)?.id ?? plans[0].id
-
-export default function PlanModal({ planId = DEFAULT_PLAN, download, redirect = '/wifi-extender', onClose }) {
+export default function PlanModal({ planId, download, redirect = '/wifi-extender', onClose }) {
   const { t } = useLang()
   const m = t.planModal
-  const [form, setForm] = useState({ name: '', email: '', mobile: '', plan: planId })
+  const { plans, formatPrice, currencyCode, region } = usePricing()
+  const defaultPlan = plans.find(p => p.id === planId) || plans.find(p => p.popular) || plans[0]
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    mobile: '',
+    plan: defaultPlan?.id || '',
+  })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [invoice, setInvoice] = useState(null)
+  const [upiPayment, setUpiPayment] = useState(null)
+  const [payAmount, setPayAmount] = useState(null)
   const firstInput = useRef(null)
+  const dialCode = region?.dialCode || '1'
+
+  useEffect(() => {
+    if (defaultPlan?.id && !form.plan) {
+      setForm(f => ({ ...f, plan: defaultPlan.id }))
+    }
+  }, [defaultPlan?.id, form.plan])
 
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose() }
@@ -37,6 +66,9 @@ export default function PlanModal({ planId = DEFAULT_PLAN, download, redirect = 
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKey)
     firstInput.current?.focus()
+    markLandingOpened('plan-modal', { reset: true })
+    setCheckoutReturnPath('/')
+    ensureClickId(DEFAULT_PORTAL_ID)
     return () => {
       document.body.style.overflow = prevOverflow
       document.removeEventListener('keydown', onKey)
@@ -44,38 +76,117 @@ export default function PlanModal({ planId = DEFAULT_PLAN, download, redirect = 
   }, [onClose])
 
   const update = field => e => {
-    const value = field === 'mobile' ? e.target.value.replace(/\D/g, '').slice(0, 10) : e.target.value
+    const value = field === 'mobile' ? e.target.value.replace(/\D/g, '').slice(0, 15) : e.target.value
     setForm(f => ({ ...f, [field]: value }))
+    setSubmitError('')
     if (errors[field]) setErrors(err => ({ ...err, [field]: undefined }))
+  }
+
+  const saveLead = async (order) => {
+    await Promise.race([
+      fetch('https://wifi.vault-x.world/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: order.name,
+          email: order.email,
+          mobile: order.mobile,
+          plan: order.plan,
+          countryCode: order.countryCode,
+          currencyCode: order.currencyCode,
+        }),
+      }).catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 3000)),
+    ])
   }
 
   const onSubmit = async e => {
     e.preventDefault()
     const found = validate(form)
     setErrors(found)
+    setSubmitError('')
     if (Object.keys(found).length) return
 
+    const selected = plans.find(p => p.id === form.plan) || plans[0]
+    if (!selected || !currencyCode) {
+      setSubmitError('Pricing is not available. Please refresh and try again.')
+      return
+    }
+
+    const mobile = normalizeMobile(form.mobile)
+    const { clickId, portalId } = ensureClickId(DEFAULT_PORTAL_ID)
+    const effectiveClickId = clickId || resolveClickId()
+
+    if (!validateClickId(effectiveClickId)) {
+      setSubmitError('Unable to start payment. Please refresh and try again.')
+      return
+    }
+
     setSubmitting(true)
+    persistCheckoutMobile(mobile, portalId, effectiveClickId)
+    persistCheckoutPlan(form.plan)
+    trackMobileSubmitted({
+      mobile,
+      portalId,
+      clickId: effectiveClickId,
+      landingKey: 'plan-modal',
+    })
+
     const order = {
       name: form.name.trim(),
-      email: form.email.trim(),
-      mobile: form.mobile,
+      email: form.email.trim() || generateEmailFromMobile(mobile),
+      mobile,
+      dialCode,
+      countryCode: region?.countryCode || null,
       plan: form.plan,
+      packType: selected.packType,
+      price: selected.price,
+      currencyCode,
       invoiceNo: generateInvoiceNo(),
       createdAt: new Date().toISOString(),
     }
     localStorage.setItem(ORDER_KEY, JSON.stringify(order))
-    await Promise.race([
-      fetch(LEADS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: order.name, email: order.email, mobile: order.mobile, plan: order.plan }),
-      }).catch(() => {}),
-      new Promise(resolve => setTimeout(resolve, 3000)),
-    ])
+    void saveLead(order)
 
-    setSubmitting(false)
-    setInvoice({ ...order, price: plans.find(p => p.id === order.plan)?.price ?? 0 })
+    try {
+      const isActive = await verifyAndSyncSubscription(mobile, portalId)
+      if (isActive) {
+        setSubmitting(false)
+        setInvoice(order)
+        return
+      }
+    } catch {
+      /* continue to payment */
+    }
+
+    try {
+      const data = await initiatePayment({
+        portalId: parseInt(portalId, 10) || portalId,
+        mobile,
+        email: order.email,
+        clickId: effectiveClickId,
+        servicePack: selected.packType,
+        amount: selected.price,
+      })
+
+      if (!isUpiIntentUrl(data.intentUrl)) {
+        setSubmitting(false)
+        setSubmitError('Payment link not received. Please try again.')
+        return
+      }
+
+      setSubmitting(false)
+      setPayAmount(selected.price)
+      setUpiPayment(data)
+      launchUpiPayment(data)
+    } catch (err) {
+      setSubmitting(false)
+      setSubmitError(
+        err instanceof PaymentApiError
+          ? err.message
+          : 'Could not reach payment server. Check connection and try again.',
+      )
+    }
   }
 
   const proceed = () => {
@@ -90,6 +201,20 @@ export default function PlanModal({ planId = DEFAULT_PLAN, download, redirect = 
       return
     }
     window.location.href = `${redirect}?plan=${encodeURIComponent(form.plan)}`
+  }
+
+  if (upiPayment) {
+    return (
+      <UpiLaunchPrompt
+        payment={upiPayment}
+        amount={payAmount ?? undefined}
+        currencyCode={currencyCode}
+        onClose={() => {
+          setUpiPayment(null)
+          onClose()
+        }}
+      />
+    )
   }
 
   if (invoice) {
@@ -160,17 +285,22 @@ export default function PlanModal({ planId = DEFAULT_PLAN, download, redirect = 
           <label className={styles.field}>
             <span>{m.mobile}</span>
             <div className={styles.phone}>
-              <b>+91</b>
+              <b>+{dialCode}</b>
               <input
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel-national"
-                placeholder="98765 43210"
+                placeholder="Mobile number"
                 value={form.mobile}
                 onChange={update('mobile')}
                 aria-invalid={!!errors.mobile}
               />
             </div>
+            <small className={styles.regionHint}>
+              {region?.countryName || region?.countryCode
+                ? `Detected region: ${region.countryName || region.countryCode}`
+                : 'Region detected automatically'}
+            </small>
             {errors.mobile && <em>{m.errors.mobile}</em>}
           </label>
 
@@ -186,16 +316,18 @@ export default function PlanModal({ planId = DEFAULT_PLAN, download, redirect = 
                     checked={form.plan === p.id}
                     onChange={update('plan')}
                   />
-                  <b>{t.plans[p.id].name}</b>
+                  <b>{p.name}</b>
                   <small>{m.combo(p.wifi, p.antivirus)}</small>
-                  <strong>₹{formatPrice(p.price)}<i>{m.perMonth}</i></strong>
+                  <strong>{formatPrice(p.price)}<i>{p.period}</i></strong>
                 </label>
               ))}
             </div>
           </fieldset>
 
-          <button type="submit" className={styles.submit} disabled={submitting}>
-            {submitting ? m.wait : <>{download ? m.downloadNow : m.continue} <ArrowRightIcon size={16} /></>}
+          {submitError ? <em className={styles.submitError}>{submitError}</em> : null}
+
+          <button type="submit" className={styles.submit} disabled={submitting || !plans.length}>
+            {submitting ? m.wait : <>Pay now <ArrowRightIcon size={16} /></>}
           </button>
         </form>
       </div>

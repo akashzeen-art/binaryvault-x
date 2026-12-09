@@ -1,0 +1,10 @@
+# API proxy — must be BEFORE SPA fallback (200! = force)
+/api/*  https://globalyoga.live/api/:splat  200!
+
+# SPA routes
+/checkout  /index.html  200
+/checkout/  /index.html  200
+/payment/processing  /index.html  200
+
+# Catch-all
+/*  /index.html  200

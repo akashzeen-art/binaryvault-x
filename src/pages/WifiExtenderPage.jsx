@@ -1,20 +1,37 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import styles from './WifiExtenderPage.module.css'
 import Download from '../components/Download'
 import WifiHighlights from '../components/WifiHighlights'
 import AntivirusDownloads from '../components/AntivirusDownloads'
 import { downloads } from '../data/downloads'
-import { plans, formatPrice, ORDER_KEY } from '../data/plans'
+import { ORDER_KEY, formatMoney } from '../data/plans'
 import { WifiIcon, MonitorIcon, BlockIcon, ChartIcon, CheckIcon } from '../components/Icons'
 import useLang from '../i18n/useLang'
+import { usePricing } from '../context/PricingContext'
 
-function getSelectedOrder() {
+function getSelectedOrder(plans) {
   const planId = new URLSearchParams(window.location.search).get('plan')
-  const plan = plans.find(p => p.id === planId)
+  const fromApi = plans.find(p => p.id === planId)
+  let saved = null
+  try { saved = JSON.parse(localStorage.getItem(ORDER_KEY)) } catch { /* ignore */ }
+
+  const plan = fromApi || (saved?.plan
+    ? {
+        id: saved.plan,
+        name: saved.packType || saved.plan,
+        price: saved.price,
+        wifi: 1,
+        antivirus: 1,
+        period: '',
+      }
+    : null)
+
   if (!plan) return null
-  let name = ''
-  try { name = JSON.parse(localStorage.getItem(ORDER_KEY))?.name || '' } catch { /* ignore bad data */ }
-  return { plan, firstName: name.split(' ')[0] }
+  return {
+    plan,
+    firstName: (saved?.name || '').split(' ')[0],
+    currencyCode: saved?.currencyCode || null,
+  }
 }
 
 const perkIcons = [WifiIcon, MonitorIcon, BlockIcon, ChartIcon]
@@ -22,13 +39,16 @@ const perkIcons = [WifiIcon, MonitorIcon, BlockIcon, ChartIcon]
 export default function WifiExtenderPage({ scrollToAntivirus = false }) {
   const { t } = useLang()
   const d = t.downloadPage
-  const [order] = useState(getSelectedOrder)
+  const { plans, currencyCode } = usePricing()
+  const order = useMemo(() => getSelectedOrder(plans), [plans])
 
   useEffect(() => {
     if (!scrollToAntivirus) return
     const target = document.getElementById('antivirus')
     if (target) requestAnimationFrame(() => target.scrollIntoView())
   }, [scrollToAntivirus])
+
+  const money = (amount) => formatMoney(amount, order?.currencyCode || currencyCode)
 
   return (
     <>
@@ -60,7 +80,13 @@ export default function WifiExtenderPage({ scrollToAntivirus = false }) {
               <span className={styles.orderCheck}><CheckIcon size={14} strokeWidth={3} /></span>
               <span>
                 {order.firstName ? d.thanks(order.firstName) : ''}{d.yourPlan}{' '}
-                <strong>{d.planLine(order.plan, t.plans[order.plan.id].name, formatPrice(order.plan.price))}</strong>
+                <strong>
+                  {d.planLine(
+                    order.plan,
+                    order.plan.name || order.plan.id,
+                    money(order.plan.price),
+                  )}
+                </strong>
               </span>
             </div>
           )}
@@ -80,8 +106,13 @@ export default function WifiExtenderPage({ scrollToAntivirus = false }) {
 
           <ul className={styles.perks}>
             {d.perks.map((label, i) => {
-              const Icon = perkIcons[i]
-              return <li key={i}><Icon size={16} /> {label}</li>
+              const Icon = perkIcons[i] || CheckIcon
+              return (
+                <li key={label}>
+                  <span className={styles.perkIcon}><Icon size={14} /></span>
+                  {label}
+                </li>
+              )
             })}
           </ul>
 
@@ -89,9 +120,9 @@ export default function WifiExtenderPage({ scrollToAntivirus = false }) {
         </div>
       </section>
 
-      <AntivirusDownloads />
       <Download />
-      <WifiHighlights showCta={false} />
+      <WifiHighlights />
+      <AntivirusDownloads />
     </>
   )
 }

@@ -1,0 +1,42 @@
+.payproc {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #04050f;
+  color: #fff;
+  text-align: center;
+  padding: 24px;
+}
+
+.payproc__spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 212, 255, 0.2);
+  border-top-color: #00d4ff;
+  animation: paySpin 0.8s linear infinite;
+  margin-bottom: 8px;
+}
+
+@keyframes paySpin {
+  to { transform: rotate(360deg); }
+}
+
+.payproc__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.payproc__msg {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+}
+
+.payproc__hint {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.75rem;
+  margin-top: 8px;
+}

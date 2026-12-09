@@ -75,28 +75,7 @@ const en = {
       status: 'Protected · Scan clean · 2 min ago',
     },
   },
-  plans: {
-    starter: {
-      name: 'Starter',
-      tagline: 'For a single user getting started',
-      extras: ['Real-time threat protection', 'Live device dashboard', 'Email support'],
-    },
-    family: {
-      name: 'Family',
-      tagline: 'Protect the whole household',
-      extras: ['Real-time threat protection', 'Live device dashboard', 'Bandwidth monitor', 'Email support'],
-    },
-    pro: {
-      name: 'Pro',
-      tagline: 'For power users and small teams',
-      extras: ['Real-time threat protection', 'Live device dashboard', 'Bandwidth monitor', 'Priority support'],
-    },
-    ultimate: {
-      name: 'Ultimate',
-      tagline: 'Maximum protection for every device',
-      extras: ['Real-time threat protection', 'Live device dashboard', 'Bandwidth monitor', 'Priority support'],
-    },
-  },
+  plans: {},
   pricing: {
     eyebrow: 'Pricing',
     titleStart: 'WiFi + Antivirus',
@@ -115,7 +94,7 @@ const en = {
     sub: 'From sign-up to live hotspot in under 60 seconds. No technical knowledge required.',
     steps: [
       { title: 'Create your account', desc: 'Sign up in seconds. Just your email and a password.' },
-      { title: 'Choose a plan', desc: 'Pick Starter, Family, Pro, or Ultimate. Get your unique license key instantly after purchase.' },
+      { title: 'Choose a plan', desc: 'Pick a Weekly or Monthly bundle. Get your unique license key instantly after purchase.' },
       { title: 'Download the app', desc: 'Download the Windows desktop app. Install it and sign in with your account credentials.' },
       { title: 'Start your hotspot', desc: "Enter your license key, set your SSID and password, and click Start. You're live in seconds." },
     ],
@@ -244,7 +223,7 @@ const en = {
     sub: 'Turn your device into a powerful hotspot, extend your coverage, and see every connected device in real time. Available for Windows and Android.',
     thanks: name => `Thanks ${name}! `,
     yourPlan: 'Your plan:',
-    planLine: (plan, name, price) => `${name} · ${plan.wifi} + ${plan.antivirus} WiFi + Antivirus · ₹${price}/month`,
+    planLine: (plan, name, price) => `${name} · ${plan.wifi} + ${plan.antivirus} WiFi + Antivirus · ${price}${plan.period || ''}`,
     downloadFor: 'Download for',
     perks: ['One-click hotspot', 'Live device dashboard', 'Block intruders', 'Bandwidth monitor'],
     version: 'Version 1.0.0 · No sign-in required',
@@ -279,7 +258,7 @@ const en = {
     errors: {
       name: 'Please enter your full name',
       email: 'Please enter a valid email address',
-      mobile: 'Enter a valid 10-digit mobile number',
+      mobile: 'Enter a valid mobile number',
     },
     invoiceTitleStart: 'Thank you! Your',
     invoiceTitleAccent: 'invoice',

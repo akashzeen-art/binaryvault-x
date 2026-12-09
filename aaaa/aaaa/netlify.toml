@@ -1,0 +1,30 @@
+[build]
+  command = "pnpm run build"
+  publish = "dist"
+
+# Proxy API to eyoga (avoids browser CORS on fetch + enables PayU/Airpay initiate)
+[[redirects]]
+  from = "/api/*"
+  to = "https://globalyoga.live/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/checkout"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/checkout/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/payment/processing"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -3,7 +3,7 @@ import styles from './Navbar.module.css'
 import useLang from '../i18n/useLang'
 import { ChevronDownIcon } from './Icons'
 
-const logo = '/BinaryShieldlogo.png'
+const logo = '/BinaryShieldlogo.jpg'
 
 const links = [
   { href: '/#products', key: 'products' },

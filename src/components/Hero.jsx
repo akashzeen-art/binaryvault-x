@@ -2,7 +2,7 @@ import styles from './Hero.module.css'
 import { WifiIcon, ShieldIcon, ArrowRightIcon } from './Icons'
 import useLang from '../i18n/useLang'
 
-const logo = '/BinaryShieldlogo.png'
+const logo = '/BinaryShieldlogo.jpg'
 
 export default function Hero() {
   const { t } = useLang()

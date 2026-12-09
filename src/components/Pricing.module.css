@@ -34,9 +34,23 @@
   background-clip: text;
 }
 
+.currencyNote {
+  margin-top: 0.75rem;
+  color: var(--muted, #64748b);
+  font-size: 0.95rem;
+}
+
+.status {
+  text-align: center;
+  color: var(--muted, #64748b);
+  padding: 2rem 1rem;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  max-width: 720px;
+  margin: 0 auto;
   gap: 1.25rem;
   max-width: 1180px;
   margin: 0 auto;

@@ -1,7 +1,8 @@
 import styles from './Invoice.module.css'
-import { SELLER, PRODUCT, formatInvoiceDate, splitTax, formatRs } from '../data/invoice'
+import { SELLER, PRODUCT, formatInvoiceDate, splitTax, formatAmount } from '../data/invoice'
 
 export default function Invoice({ invoice }) {
+  const currencyCode = invoice.currencyCode || null
   const { amount, tax, total } = splitTax(invoice.price)
 
   return (
@@ -21,6 +22,7 @@ export default function Invoice({ invoice }) {
           <dl className={styles.pairs}>
             <dt>Date</dt><dd>{formatInvoiceDate(invoice.createdAt)}</dd>
             <dt>Invoice No</dt><dd className={styles.strong}>{invoice.invoiceNo}</dd>
+            {currencyCode ? <><dt>Currency</dt><dd>{currencyCode}</dd></> : null}
           </dl>
         </div>
       </div>
@@ -28,22 +30,25 @@ export default function Invoice({ invoice }) {
       <dl className={styles.rows}>
         <div><dt>Description</dt><dd>{PRODUCT.description}</dd></div>
         <div><dt>Product Name</dt><dd>{PRODUCT.name}</dd></div>
+        <div><dt>Plan</dt><dd>{invoice.packType || invoice.plan}</dd></div>
         <div><dt>SAC Code</dt><dd>{PRODUCT.sacCode}</dd></div>
       </dl>
 
       <div className={styles.split}>
         <div className={styles.cell}>
           <dl className={styles.pairs}>
-            <dt>Customer Mobile No</dt><dd>{invoice.mobile}</dd>
+            <dt>Customer Mobile No</dt>
+            <dd>{invoice.dialCode ? `+${invoice.dialCode} ` : ''}{invoice.mobile}</dd>
             <dt>Name</dt><dd>{invoice.name}</dd>
             <dt>Email Id</dt><dd>{invoice.email}</dd>
+            {invoice.countryCode ? <><dt>Country</dt><dd>{invoice.countryCode}</dd></> : null}
           </dl>
         </div>
         <div className={`${styles.cell} ${styles.side}`}>
           <dl className={styles.pairs}>
-            <dt>Amount</dt><dd>{formatRs(amount)}</dd>
-            <dt>Tax 5%</dt><dd>{formatRs(tax)}</dd>
-            <dt>Tax Value</dt><dd>{formatRs(tax)}</dd>
+            <dt>Amount</dt><dd>{formatAmount(amount, currencyCode)}</dd>
+            <dt>Tax 5%</dt><dd>{formatAmount(tax, currencyCode)}</dd>
+            <dt>Tax Value</dt><dd>{formatAmount(tax, currencyCode)}</dd>
           </dl>
         </div>
       </div>
@@ -52,7 +57,8 @@ export default function Invoice({ invoice }) {
         <div className={styles.cell} />
         <div className={`${styles.cell} ${styles.side}`}>
           <dl className={styles.pairs}>
-            <dt className={styles.strong}>Total Amount</dt><dd className={styles.strong}>{formatRs(total)}</dd>
+            <dt className={styles.strong}>Total Amount</dt>
+            <dd className={styles.strong}>{formatAmount(total, currencyCode)}</dd>
           </dl>
         </div>
       </div>
