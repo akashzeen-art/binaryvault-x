@@ -10,6 +10,7 @@ const links = [
   { href: '/#pricing', key: 'pricing' },
   { href: '/#wifi', key: 'howItWorks' },
   { href: '/wifi-extender', key: 'download', lead: 'wifi' },
+  { href: '/vpn', key: 'vpn' },
   { href: '/#features', key: 'features' },
   { href: '/#faq', key: 'faq' },
 ]

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import styles from './Pricing.module.css'
 import PlanModal from './PlanModal'
 import { getSavedOrder, goToDownloadPage } from '../data/plans'
-import { WifiIcon, ShieldIcon, CheckIcon, ArrowRightIcon } from './Icons'
+import { WifiIcon, ShieldIcon, BoltIcon, CheckIcon, ArrowRightIcon } from './Icons'
 import useLang from '../i18n/useLang'
 import { usePricing } from '../context/PricingContext'
 
@@ -51,6 +51,8 @@ export default function Pricing() {
                 <span className={styles.comboNum}>{p.wifi}</span>
                 <span className={styles.comboPlus}>+</span>
                 <span className={styles.comboNum}>{p.antivirus}</span>
+                <span className={styles.comboPlus}>+</span>
+                <span className={styles.comboNum}>{p.vpn ?? 1}</span>
                 <span className={styles.comboLabel}>{pr.combo}</span>
               </div>
 
@@ -67,6 +69,10 @@ export default function Pricing() {
                 <li className={styles.deviceVault}>
                   <span className={styles.deviceIcon}><ShieldIcon size={16} /></span>
                   <span>{pr.antivirusDevices(p.antivirus)}</span>
+                </li>
+                <li className={styles.deviceVpn}>
+                  <span className={styles.deviceIcon}><BoltIcon size={16} /></span>
+                  <span>{pr.vpnDevices(p.vpn ?? 1)}</span>
                 </li>
               </ul>
 

@@ -317,7 +317,7 @@ export default function PlanModal({ planId, download, redirect = '/wifi-extender
                     onChange={update('plan')}
                   />
                   <b>{p.name}</b>
-                  <small>{m.combo(p.wifi, p.antivirus)}</small>
+                  <small>{m.combo(p.wifi, p.antivirus, p.vpn ?? 1)}</small>
                   <strong>{formatPrice(p.price)}<i>{p.period}</i></strong>
                 </label>
               ))}

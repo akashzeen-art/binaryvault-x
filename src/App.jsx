@@ -14,6 +14,7 @@ import ThankYou from './components/ThankYou'
 import { getSavedOrder, goToDownloadPage, ORDER_KEY } from './data/plans'
 import { usePricing } from './context/PricingContext'
 import WifiExtenderPage from './pages/WifiExtenderPage'
+import VpnPage from './pages/VpnPage'
 import LegalPage from './pages/LegalPage'
 import AboutPage from './pages/AboutPage'
 import Checkout from './pages/Checkout'
@@ -72,6 +73,7 @@ export default function App() {
   const isCheckoutPage = path === '/checkout'
   const isPaymentProcessing = path === PAYMENT_PROCESSING_PATH
   const isDownloadPage = path === '/wifi-extender' || path === '/antivirus'
+  const isVpnPage = path === '/vpn'
   const isTermsPage = path === '/terms'
   const isPrivacyPage = path === '/privacy'
   const isRefundPage = path === '/refund'
@@ -147,6 +149,8 @@ export default function App() {
     <WifiExtenderPage />
   ) : path === '/antivirus' ? (
     <WifiExtenderPage scrollToAntivirus />
+  ) : isVpnPage ? (
+    <VpnPage />
   ) : isTermsPage ? (
     <LegalPage
       title={t.legalPage.termsTitle}
@@ -184,11 +188,12 @@ export default function App() {
       : isTermsPage ? t.meta.termsTitle
       : isPrivacyPage ? t.meta.privacyTitle
       : isRefundPage ? t.meta.refundTitle
+      : isVpnPage ? t.meta.vpnTitle
       : isCheckoutPage ? 'Checkout · Forte'
       : isPaymentProcessing ? 'Payment · Forte'
       : isDownloadPage ? t.meta.downloadTitle
       : t.meta.title
-  }, [isDownloadPage, isAboutPage, isTermsPage, isPrivacyPage, isRefundPage, isCheckoutPage, isPaymentProcessing, t])
+  }, [isDownloadPage, isVpnPage, isAboutPage, isTermsPage, isPrivacyPage, isRefundPage, isCheckoutPage, isPaymentProcessing, t])
 
   const [loading, setLoading] = useState(() => !sessionStorage.getItem(PRELOADER_KEY))
   const handleDone = useCallback(() => {
@@ -231,10 +236,11 @@ export default function App() {
         return
       }
       e.preventDefault()
+      const href = link.getAttribute('href')
       setLead({
         planId: plans.some(p => p.id === urlPlan) ? urlPlan : undefined,
-        download: isDownload ? { href: link.getAttribute('href'), file: link.getAttribute('download') } : null,
-        redirect: isDownload ? undefined : link.getAttribute('href'),
+        download: isDownload ? { href, file: link.getAttribute('download') } : null,
+        redirect: isDownload ? undefined : (href?.startsWith('#') ? '/vpn' : href),
       })
     }
     document.addEventListener('click', onClick)

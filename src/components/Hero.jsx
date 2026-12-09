@@ -1,8 +1,6 @@
 import styles from './Hero.module.css'
-import { WifiIcon, ShieldIcon, ArrowRightIcon } from './Icons'
+import { WifiIcon, ShieldIcon, BoltIcon, ArrowRightIcon } from './Icons'
 import useLang from '../i18n/useLang'
-
-const logo = '/BinaryShieldlogo.jpg'
 
 export default function Hero() {
   const { t } = useLang()
@@ -33,6 +31,9 @@ export default function Hero() {
           <a href="/antivirus" data-lead="antivirus" className={styles.btnSec}>
             {h.ctaAntivirus} <ArrowRightIcon size={18} />
           </a>
+          <a href="/vpn" data-lead="vpn" className={styles.btnVpn}>
+            {h.ctaVpn} <ArrowRightIcon size={18} />
+          </a>
         </div>
 
         <dl className={styles.stats}>
@@ -55,13 +56,6 @@ export default function Hero() {
           <div className={styles.cardBadge}>{h.wifiCard.badge}</div>
         </a>
 
-        <div className={styles.hub}>
-          <div className={styles.ring} />
-          <div className={styles.ring} />
-          <div className={styles.ring} />
-          <img src={logo} alt="" className={styles.hubLogo} />
-        </div>
-
         <a href="/antivirus" data-lead="antivirus" className={`${styles.card} ${styles.cardVault}`}>
           <div className={styles.cardIcon}><ShieldIcon size={22} /></div>
           <div className={styles.cardInfo}>
@@ -69,6 +63,15 @@ export default function Hero() {
             <span className={styles.cardSub}>{h.vaultCard.sub}</span>
           </div>
           <div className={styles.cardBadge}>{h.vaultCard.badge}</div>
+        </a>
+
+        <a href="/vpn" data-lead="vpn" className={`${styles.card} ${styles.cardVpn}`}>
+          <div className={styles.cardIcon}><BoltIcon size={22} /></div>
+          <div className={styles.cardInfo}>
+            <span className={styles.cardTitle}>{h.vpnCard.title}</span>
+            <span className={styles.cardSub}>{h.vpnCard.sub}</span>
+          </div>
+          <div className={styles.cardBadge}>{h.vpnCard.badge}</div>
         </a>
       </div>
     </section>

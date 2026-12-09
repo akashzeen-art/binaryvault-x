@@ -1,10 +1,11 @@
 import styles from './Products.module.css'
-import { WifiIcon, ShieldIcon, CheckIcon, ArrowRightIcon } from './Icons'
+import { WifiIcon, ShieldIcon, BoltIcon, CheckIcon, ArrowRightIcon } from './Icons'
 import useLang from '../i18n/useLang'
 
 const products = [
   { key: 'wifi', Icon: WifiIcon, href: '/wifi-extender', lead: 'wifi' },
   { key: 'vault', Icon: ShieldIcon, href: '/antivirus', lead: 'antivirus' },
+  { key: 'vpn', Icon: BoltIcon, href: '/vpn', lead: 'vpn' },
 ]
 
 export default function Products() {
@@ -57,7 +58,7 @@ export default function Products() {
                 ))}
               </div>
 
-              <a href={p.href} data-lead={p.lead} className={styles.btn}>
+              <a href={p.href} {...(p.lead ? { 'data-lead': p.lead } : {})} className={styles.btn}>
                 {c.cta} <ArrowRightIcon size={18} />
               </a>
 
